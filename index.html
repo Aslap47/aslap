@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Kayıt Ol / Giriş Yap</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="animated-bg"></div>
+  <canvas id="circles-bg"></canvas>
+  <div class="container">
+    <div id="forms">
+      <div id="kayit-form">
+        <h2>Kayıt Ol</h2>
+        <form onsubmit="return validateRegisterForm(event)">
+          <input type="text" id="register-username" placeholder="Kullanıcı Adı" required>
+          <input type="email" id="register-email" placeholder="E-posta" required>
+          <input type="password" id="register-password" placeholder="Şifre" required>
+          <input type="password" id="register-password-confirm" placeholder="Şifreyi Onayla" required>
+          <button type="submit">Kayıt Ol</button>
+        </form>
+        <p>Zaten hesabın var mı? <a href="#" onclick="showLogin()">Giriş Yap</a></p>
+        <p id="register-error" style="color: red; text-align: center; display: none;"></p>
+      </div>
+      <div id="giris-form" style="display:none;">
+        <h2>Giriş Yap</h2>
+        <form onsubmit="return validateLoginForm(event)">
+          <input type="text" id="login-username" placeholder="Kullanıcı Adı veya E-posta" required>
+          <input type="password" id="login-password" placeholder="Şifre" required>
+          <button type="submit">Giriş Yap</button>
+        </form>
+        <p>Hesabın yok mu? <a href="#" onclick="showRegister()">Kayıt Ol</a></p>
+        <p id="login-error" style="color: red; text-align: center; display: none;"></p>
+      </div>
+    </div>
+  </div>
+  <script>
+    function showLogin() {
+      document.getElementById('kayit-form').style.display = 'none';
+      document.getElementById('giris-form').style.display = 'block';
+      document.getElementById('register-error').style.display = 'none';
+      document.getElementById('login-error').style.display = 'none';
+    }
+    function showRegister() {
+      document.getElementById('kayit-form').style.display = 'block';
+      document.getElementById('giris-form').style.display = 'none';
+      document.getElementById('register-error').style.display = 'none';
+      document.getElementById('login-error').style.display = 'none';
+    }
+    function validateRegisterForm(event) {
+      event.preventDefault();
+      var password = document.getElementById('register-password').value;
+      var confirm = document.getElementById('register-password-confirm').value;
+      var errorMsg = "";
+
+      if (password.length < 4) {
+        errorMsg = "Şifre en az 4 karakter olmalı!";
+      } else if (!/[A-Z]/.test(password)) {
+        errorMsg = "Şifre en az 1 büyük harf içermeli!";
+      } else if (!/[a-z]/.test(password)) {
+        errorMsg = "Şifre en az 1 küçük harf içermeli!";
+      } else if (password !== confirm) {
+        errorMsg = "Şifreler aynı değil!";
+      }
+
+      if (errorMsg !== "") {
+        document.getElementById('register-error').textContent = errorMsg;
+        document.getElementById('register-error').style.display = 'block';
+        return false;
+      } else {
+        document.getElementById('register-error').style.display = 'none';
+        window.location.href = "anasayfa.html"; // Kayıt başarılıysa ana sayfaya geçiş
+        return false;
+      }
+    }
+    function validateLoginForm(event) {
+      event.preventDefault();
+      var username = document.getElementById('login-username').value;
+      var password = document.getElementById('login-password').value;
+      // DEMO: Sabit bir kullanıcı adı ve şifre ile kontrol
+      var demoUser = "demo";
+      var demoPass = "12345";
+      if (username === demoUser && password === demoPass) {
+        document.getElementById('login-error').style.display = 'none';
+        window.location.href = "anasayfa.html"; // Giriş başarılıysa ana sayfaya geçiş
+      } else {
+        document.getElementById('login-error').textContent = "Kullanıcı adı veya şifre yanlış!";
+        document.getElementById('login-error').style.display = 'block';
+      }
+      return false; // Sayfa yenilenmesin
+    }
+
+    // Hareketli daireler animasyonu
+    const canvas = document.getElementById('circles-bg');
+    const ctx = canvas.getContext('2d');
+    let circles = [];
+
+    function randomColor() {
+      const colors = [
+        "rgba(255,107,107,0.6)", // kırmızı
+        "rgba(248,231,28,0.6)",  // sarı
+        "rgba(80,227,194,0.6)",  // yeşil
+        "rgba(0,114,238,0.6)",   // mavi
+        "rgba(141,74,254,0.6)",  // mor
+        "rgba(255,183,77,0.6)",  // turuncu
+      ];
+      return colors[Math.floor(Math.random() * colors.length)];
+    }
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function createCircles(num) {
+      circles = [];
+      for (let i = 0; i < num; i++) {
+        circles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: 18 + Math.random() * 22,
+          dx: (Math.random() - 0.5) * 0.8,
+          dy: (Math.random() - 0.5) * 0.8,
+          color: randomColor()
+        });
+      }
+    }
+    createCircles(22);
+
+    function animateCircles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let c of circles) {
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+        ctx.fillStyle = c.color;
+        ctx.fill();
+        c.x += c.dx;
+        c.y += c.dy;
+        if (c.x < -c.r) c.x = canvas.width + c.r;
+        if (c.x > canvas.width + c.r) c.x = -c.r;
+        if (c.y < -c.r) c.y = canvas.height + c.r;
+        if (c.y > canvas.height + c.r) c.y = -c.r;
+      }
+      requestAnimationFrame(animateCircles);
+    }
+    animateCircles();
+  </script>
+</body>
+</html>
