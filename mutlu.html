@@ -99,8 +99,7 @@
           ty: canvas.height / 2 + h.y,
           vx: 0,
           vy: 0,
-          alpha: 1,
-          color: `hsl(${Math.random() * 360}, 80%, 60%)`
+          alpha: 1
         });
       }
     }
@@ -144,7 +143,7 @@
         }
 
         ctx.beginPath();
-        ctx.fillStyle = `rgba(255, 20, 100, ${p.alpha})`;
+        ctx.fillStyle = `rgba(255, 255, 255, ${p.alpha})`; // Kalp artık beyaz 💖
         ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
         ctx.fill();
       });
